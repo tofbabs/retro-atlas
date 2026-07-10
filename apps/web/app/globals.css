@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: radial-gradient(circle at 20% 0%, #ffffff 0%, #f2f0e8 44%, #e8e2d1 100%);
+  color: #10222e;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+@layer components {
+  .panel { @apply bg-panel border border-line rounded-2xl shadow-panel; }
+  .btn   { @apply inline-flex items-center justify-center rounded-lg px-3 py-2 font-medium transition-colors; }
+  .btn-solid { @apply btn bg-accent text-white hover:bg-emerald-800; }
+  .btn-ghost { @apply btn bg-bg-alt border border-line text-ink hover:bg-white; }
+  .field-label { @apply block text-[0.72rem] uppercase tracking-widest text-muted mb-1 mt-4; }
+  .sev-dot { @apply inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle; }
+}

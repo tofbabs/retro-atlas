@@ -1,0 +1,36 @@
+[project]
+name = "retro-atlas-workspace"
+version = "0.2.0"
+description = "Root workspace for Retro Atlas Python services (api, etl)."
+requires-python = ">=3.12"
+
+[tool.uv.workspace]
+members = ["apps/api", "services/etl"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["mock-ui", "scripts", ".venv", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "S", "A", "C4", "RET", "SIM", "TID"]
+ignore = ["S101", "S104"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S", "B011"]
+"**/alembic/versions/*.py" = ["N999", "E501"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+markers = [
+  "unit: fast tests, no network or DB",
+  "integration: hits DB or external services",
+]
+
+[tool.coverage.run]
+branch = true
+omit = ["**/alembic/versions/*", "**/tests/*"]
+
+[tool.coverage.report]
+fail_under = 60
+show_missing = true

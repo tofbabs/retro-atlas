@@ -1,0 +1,33 @@
+# Suggested labels — apply with a label-sync action or manually via `gh label create`.
+- name: type:epic
+  color: 5319e7
+  description: Umbrella issue grouping sub-issues
+- name: area:api
+  color: 0e8a16
+  description: FastAPI service (apps/api)
+- name: area:etl
+  color: 006b75
+  description: Prefect ETL (services/etl)
+- name: area:web
+  color: 1d76db
+  description: Next.js UI (apps/web)
+- name: area:infra
+  color: 5319e7
+  description: Docker, CI, deploys
+- name: priority:high
+  color: b60205
+  description: Do next
+- name: priority:med
+  color: fbca04
+  description: Next quarter
+- name: priority:low
+  color: c2e0c6
+  description: Someday
+- name: effort:xs
+  color: eeeeee
+- name: effort:s
+  color: dddddd
+- name: effort:m
+  color: bbbbbb
+- name: effort:l
+  color: 999999

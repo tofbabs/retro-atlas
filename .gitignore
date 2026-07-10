@@ -1,7 +1,39 @@
 .DS_Store
 **/.DS_Store
 
-# Temporary/runtime files
+# Runtime / cache
 *.log
 .cache/
 .tmp/
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+.next/
+.turbo/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# Editor
+.idea/
+.vscode/
+
+# Prefect / uv
+.prefect/
+uv.lock.local
