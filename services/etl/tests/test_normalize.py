@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-
 from retro_atlas_etl.normalize import normalize
 from retro_atlas_etl.schemas import RawIncident
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, BigInteger, Date, DateTime, Integer, String, Text
+from sqlalchemy import JSON, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -38,7 +38,7 @@ class Incident(Base):
         nullable=False,
     )
 
-    simulator: Mapped["Simulator | None"] = relationship(  # noqa: F821
+    simulator: Mapped[Simulator | None] = relationship(  # noqa: F821
         "Simulator",
         back_populates="incident",
         uselist=False,

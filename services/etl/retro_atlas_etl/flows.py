@@ -3,6 +3,7 @@
 Local run:  python -m retro_atlas_etl.flows
 Deploy:     prefect deploy (uses prefect.yaml at repo root once configured)
 """
+
 from __future__ import annotations
 
 from prefect import flow, get_run_logger, task
@@ -65,7 +66,12 @@ def ingest_flow(sources: list[str] | None = None) -> dict[str, int]:
     written = persist(normalized)
     embedded = index_embeddings()
 
-    return {"raw": len(raw_all), "normalized": len(normalized), "written": written, "embedded": embedded}
+    return {
+        "raw": len(raw_all),
+        "normalized": len(normalized),
+        "written": written,
+        "embedded": embedded,
+    }
 
 
 if __name__ == "__main__":

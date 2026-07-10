@@ -1,4 +1,5 @@
 """Dan Luu curated postmortem list — port of the previous Node adapter."""
+
 from __future__ import annotations
 
 import re
@@ -8,19 +9,25 @@ import httpx
 
 from retro_atlas_etl.schemas import RawIncident
 
-DANLUU_URL = (
-    "https://raw.githubusercontent.com/danluu/post-mortems/master/README.md"
-)
+DANLUU_URL = "https://raw.githubusercontent.com/danluu/post-mortems/master/README.md"
 
 _MONTHS = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ]
 _MONTH_INDEX = {name: i + 1 for i, name in enumerate(_MONTHS)}
 
-_DATE_MDY = re.compile(
-    r"([A-Z][a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(\d{4})"
-)
+_DATE_MDY = re.compile(r"([A-Z][a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(\d{4})")
 _DATE_ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 _YEAR = re.compile(r"\b(19|20)\d{2}\b")
 

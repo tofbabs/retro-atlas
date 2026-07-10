@@ -7,7 +7,12 @@ import type {
   SimulatorRun,
 } from "./types";
 
-const BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+// Server components run inside the web container where "localhost" is not the
+// API; API_BASE_URL (e.g. http://api:8000 under Compose) takes priority there.
+const BASE =
+  (typeof window === "undefined" && process.env.API_BASE_URL) ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "http://localhost:8000";
 
 async function get<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {

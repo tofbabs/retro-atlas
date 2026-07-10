@@ -95,7 +95,7 @@ Parallel merge gates on PR-into-`main` and push-to-`main`. Protect `main`; requi
 
 ## Architecture
 
-- **Runtime:** Python 3.12 for API + ETL; Node 20 for web build; Postgres 16 + pgvector for storage.
+- **Runtime:** Python 3.12 for API + ETL; Node 24 for web build; Postgres 16 + pgvector for storage.
 - **Key deps:** FastAPI, SQLAlchemy 2, Alembic, pgvector, psycopg[binary], Prefect 3, Next.js 15, React 19, Tailwind 3.
 - **Storage:** Postgres with `vector` (embeddings) + `pg_trgm` (fuzzy title search). Access through `apps/api/app/db.py` for the API and `services/etl/retro_atlas_etl/upsert.py` for ETL — never raw queries in business logic.
 - **Components (execution order):**

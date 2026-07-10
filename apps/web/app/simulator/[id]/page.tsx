@@ -1,5 +1,10 @@
 import { SimulatorFlow } from "@/components/simulator-flow";
 
-export default function SimulatorPage({ params }: { params: { id: string } }) {
-  return <SimulatorFlow simulatorId={params.id} />;
+export default async function SimulatorPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <SimulatorFlow simulatorId={id} />;
 }

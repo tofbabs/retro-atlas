@@ -24,7 +24,7 @@ class IncidentSummary(BaseModel):
     simulator_id: str | None = None
 
     @classmethod
-    def from_row(cls, row) -> "IncidentSummary":
+    def from_row(cls, row) -> IncidentSummary:
         return cls(
             id=row.id,
             title=row.title,
@@ -46,7 +46,7 @@ class IncidentDetail(IncidentSummary):
     quality_score: int | None = None
 
     @classmethod
-    def from_row(cls, row) -> "IncidentDetail":
+    def from_row(cls, row) -> IncidentDetail:
         return cls(
             id=row.id,
             title=row.title,

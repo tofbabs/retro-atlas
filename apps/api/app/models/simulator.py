@@ -36,16 +36,16 @@ class Simulator(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    incident: Mapped["Incident"] = relationship(  # noqa: F821
+    incident: Mapped[Incident] = relationship(  # noqa: F821
         "Incident", back_populates="simulator"
     )
-    steps: Mapped[list["ResolutionStep"]] = relationship(
+    steps: Mapped[list[ResolutionStep]] = relationship(
         "ResolutionStep",
         back_populates="simulator",
         cascade="all, delete-orphan",
         order_by="ResolutionStep.step_order",
     )
-    runs: Mapped[list["SimulatorRun"]] = relationship(
+    runs: Mapped[list[SimulatorRun]] = relationship(
         "SimulatorRun", back_populates="simulator", cascade="all, delete-orphan"
     )
 
@@ -81,8 +81,6 @@ class SimulatorRun(Base):
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     simulator: Mapped[Simulator] = relationship("Simulator", back_populates="runs")

@@ -3,9 +3,8 @@
 Enable with ETL_EMBEDDINGS_ENABLED=true and install the 'embeddings' extra:
     uv pip install -e '.[embeddings]'
 """
-from __future__ import annotations
 
-from typing import Iterable
+from __future__ import annotations
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
@@ -33,10 +32,7 @@ def embed_pending() -> int:
     engine = create_engine(settings.database_url, pool_pre_ping=True, future=True)
     with Session(engine) as db:
         rows = db.execute(
-            text(
-                "SELECT id, title, summary FROM incidents "
-                "WHERE embedding IS NULL LIMIT 500"
-            )
+            text("SELECT id, title, summary FROM incidents WHERE embedding IS NULL LIMIT 500")
         ).all()
         if not rows:
             return 0

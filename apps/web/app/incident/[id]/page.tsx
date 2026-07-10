@@ -4,13 +4,14 @@ import { api } from "@/lib/api";
 import { impactColor, impactLabel } from "@/lib/impact";
 
 interface Params {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function IncidentPage({ params }: Params) {
+  const { id } = await params;
   let incident;
   try {
-    incident = await api.incident(params.id);
+    incident = await api.incident(id);
   } catch {
     notFound();
   }

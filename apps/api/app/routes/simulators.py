@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
-from app.models import ResolutionStep, Simulator, SimulatorRun
+from app.models import Simulator, SimulatorRun
 from app.schemas import RunCreate, RunOut, SimulatorDetail
 
 router = APIRouter(prefix="/simulators", tags=["simulators"])
@@ -17,9 +17,7 @@ router = APIRouter(prefix="/simulators", tags=["simulators"])
 @router.get("/{simulator_id}", response_model=SimulatorDetail)
 def get_simulator(simulator_id: str, db: Session = Depends(get_db)) -> SimulatorDetail:
     row = db.scalar(
-        select(Simulator)
-        .options(selectinload(Simulator.steps))
-        .where(Simulator.id == simulator_id)
+        select(Simulator).options(selectinload(Simulator.steps)).where(Simulator.id == simulator_id)
     )
     if not row:
         raise HTTPException(status_code=404, detail="simulator not found")
@@ -27,13 +25,9 @@ def get_simulator(simulator_id: str, db: Session = Depends(get_db)) -> Simulator
 
 
 @router.post("/{simulator_id}/runs", response_model=RunOut, status_code=201)
-def create_run(
-    simulator_id: str, body: RunCreate, db: Session = Depends(get_db)
-) -> RunOut:
+def create_run(simulator_id: str, body: RunCreate, db: Session = Depends(get_db)) -> RunOut:
     sim = db.scalar(
-        select(Simulator)
-        .options(selectinload(Simulator.steps))
-        .where(Simulator.id == simulator_id)
+        select(Simulator).options(selectinload(Simulator.steps)).where(Simulator.id == simulator_id)
     )
     if not sim:
         raise HTTPException(status_code=404, detail="simulator not found")

@@ -25,7 +25,7 @@ scripts/                   Legacy Node ingest (superseded by services/etl)
 
 ## Run locally
 
-Requires: Docker, Node 20+, pnpm 9, Python 3.12, `uv`.
+Requires: Docker, Node 22+ (CI runs Node 24), pnpm 9, Python 3.12, `uv`.
 
 ```bash
 pnpm install

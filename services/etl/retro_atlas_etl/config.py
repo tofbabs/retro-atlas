@@ -5,13 +5,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class ETLSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    database_url: str = Field(
-        default="postgresql+psycopg://retro:retro@localhost:5432/retro_atlas"
-    )
+    database_url: str = Field(default="postgresql+psycopg://retro:retro@localhost:5432/retro_atlas")
     etl_sources: str = Field(default="danluu,icco")
     etl_embeddings_enabled: bool = Field(default=False)
     etl_embeddings_model: str = Field(default="all-MiniLM-L6-v2")

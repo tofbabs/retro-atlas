@@ -26,16 +26,14 @@ class SimulatorDetail(BaseModel):
     distractors: list[str] = Field(default_factory=list)
 
     @classmethod
-    def from_row(cls, row) -> "SimulatorDetail":
+    def from_row(cls, row) -> SimulatorDetail:
         return cls(
             id=row.id,
             incident_id=row.incident_id,
             title=row.title,
             opening_prompt=row.opening_prompt,
             shortest_path=row.shortest_path,
-            canonical_resolution=[
-                ResolutionStepOut.model_validate(s) for s in row.steps
-            ],
+            canonical_resolution=[ResolutionStepOut.model_validate(s) for s in row.steps],
             distractors=row.distractors or [],
         )
 

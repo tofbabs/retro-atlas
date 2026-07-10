@@ -89,9 +89,7 @@ def list_incidents(
 def facets(db: Session = Depends(get_db)) -> dict[str, list]:
     industries = [r for (r,) in db.execute(select(Incident.industry).distinct()).all() if r]
     categories = [r for (r,) in db.execute(select(Incident.category).distinct()).all() if r]
-    years_rows = db.execute(
-        select(extract("year", Incident.occurred_on)).distinct()
-    ).all()
+    years_rows = db.execute(select(extract("year", Incident.occurred_on)).distinct()).all()
     years = sorted({int(r) for (r,) in years_rows if r is not None}, reverse=True)
     return {
         "industries": sorted(industries),
@@ -104,9 +102,7 @@ def facets(db: Session = Depends(get_db)) -> dict[str, list]:
 @router.get("/{incident_id}", response_model=IncidentDetail)
 def get_incident(incident_id: str, db: Session = Depends(get_db)) -> IncidentDetail:
     row = db.scalar(
-        select(Incident)
-        .options(selectinload(Incident.simulator))
-        .where(Incident.id == incident_id)
+        select(Incident).options(selectinload(Incident.simulator)).where(Incident.id == incident_id)
     )
     if not row:
         raise HTTPException(status_code=404, detail="incident not found")

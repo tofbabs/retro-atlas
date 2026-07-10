@@ -4,6 +4,7 @@ Revision ID: 0001
 Revises:
 Create Date: 2026-07-10
 """
+
 from __future__ import annotations
 
 import sqlalchemy as sa
@@ -55,9 +56,7 @@ def upgrade() -> None:
     op.create_index("ix_incidents_industry", "incidents", ["industry"])
     op.create_index("ix_incidents_category", "incidents", ["category"])
     op.create_index("ix_incidents_source_url", "incidents", ["source_url"], unique=True)
-    op.execute(
-        "CREATE INDEX ix_incidents_title_trgm ON incidents USING gin (title gin_trgm_ops)"
-    )
+    op.execute("CREATE INDEX ix_incidents_title_trgm ON incidents USING gin (title gin_trgm_ops)")
 
     op.create_table(
         "simulators",
