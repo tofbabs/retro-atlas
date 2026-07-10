@@ -3,9 +3,9 @@ title = "Retro Atlas gitleaks config"
 [extend]
 useDefault = true
 
-[[allowlist]]
-description = "Ignore mock/example URLs and seed data"
+[allowlist]
+description = "Ignore seed fixtures and env examples"
 paths = [
-  "mock-ui/data/.*\\.json",
-  "\\.env\\.example",
+  '''mock-ui/data/.*\.json''',
+  '''\.env\.example''',
 ]
