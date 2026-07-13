@@ -20,8 +20,9 @@ scripts/                   Legacy Node ingest (superseded by services/etl)
 - **API** — Python 3.12 + FastAPI. Reads/writes Postgres. Exposes `/incidents`, `/simulators`, `/simulators/{id}/runs`, `/health`, `/ready`. OpenAPI at `/openapi.json`.
 - **ETL** — Python 3.12 + Prefect 3. Adapters fetch from external postmortem sources (`danluu/post-mortems`, `icco/postmortems` today; more via the source registry). Normalizes → dedupes → upserts to Postgres. Optional pgvector embedding for semantic search (feature-flagged).
 - **Web** — Next.js 15 + Tailwind. Server components render incident detail; client components drive the list filter panel and simulator replay.
-- **DB** — Postgres 16 + `vector` + `pg_trgm`.
-- **Deploy** — Railway (API + ETL + DB); Vercel-compatible for the web (or Railway static). Legacy mock-ui still deploys to GitHub Pages.
+- **Auth** — Supabase (GoTrue): email/password + Google OAuth. The web app holds the session (via `@supabase/ssr` + middleware); the API verifies the Supabase JWT and attributes simulator runs to the user. Fully optional — with no Supabase credentials the app runs anonymous.
+- **DB** — Postgres 16 + `vector` + `pg_trgm`. Hosted on Supabase Postgres (managed) or the local docker-compose instance for offline dev.
+- **Deploy** — Railway (API + ETL); Supabase (Postgres + Auth); Vercel-compatible for the web. Legacy mock-ui still deploys to GitHub Pages.
 
 ## Run locally
 
@@ -44,6 +45,34 @@ Trigger the ETL manually (once the DB is up and Prefect server is running):
 ```bash
 docker compose run --rm etl python -m retro_atlas_etl.flows
 ```
+
+## Supabase (Postgres + Auth)
+
+Retro Atlas uses Supabase for hosted Postgres and authentication. It's wired but
+credentials-optional — supply them to switch it on.
+
+1. **Create a project** at [supabase.com](https://supabase.com). Note the Project
+   URL, `anon` public key, and the JWT secret (Project Settings → API).
+2. **Database** — copy the pooler connection string (Project Settings → Database →
+   Connection string → *Transaction*, port 6543), prefix it with
+   `postgresql+psycopg://`, and set it as `DATABASE_URL` for the API + ETL. Enable
+   the extensions once from the SQL editor:
+   ```sql
+   create extension if not exists vector;
+   create extension if not exists pg_trgm;
+   ```
+   Then run migrations: `cd apps/api && uv run alembic upgrade head`.
+3. **Auth providers** — in Authentication → Providers, enable **Email** and
+   **Google** (add your Google OAuth client ID/secret). Add
+   `https://<your-web-domain>/auth/callback` and `http://localhost:3000/auth/callback`
+   to the redirect allow-list.
+4. **Env** — fill these (see `.env.example`):
+   - API: `SUPABASE_JWT_SECRET`
+   - Web: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Without these, sign-in shows a "not configured" notice and the API treats every
+request as anonymous. `NEXT_PUBLIC_*` values are inlined at web build time, so a
+hosted web deploy must have them present at build.
 
 ## Contributing
 

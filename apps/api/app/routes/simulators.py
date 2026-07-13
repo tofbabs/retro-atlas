@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.auth import AuthUser, get_optional_user
 from app.db import get_db
 from app.models import Simulator, SimulatorRun
 from app.schemas import RunCreate, RunOut, SimulatorDetail
@@ -25,7 +26,12 @@ def get_simulator(simulator_id: str, db: Session = Depends(get_db)) -> Simulator
 
 
 @router.post("/{simulator_id}/runs", response_model=RunOut, status_code=201)
-def create_run(simulator_id: str, body: RunCreate, db: Session = Depends(get_db)) -> RunOut:
+def create_run(
+    simulator_id: str,
+    body: RunCreate,
+    db: Session = Depends(get_db),
+    user: AuthUser | None = Depends(get_optional_user),
+) -> RunOut:
     sim = db.scalar(
         select(Simulator).options(selectinload(Simulator.steps)).where(Simulator.id == simulator_id)
     )
@@ -46,10 +52,14 @@ def create_run(simulator_id: str, body: RunCreate, db: Session = Depends(get_db)
 
     overlap_required = len(matched_orders)
 
+    # An authenticated identity always wins over a client-supplied user_ref, so a
+    # caller can't attribute runs to someone else by spoofing the body field.
+    user_ref = user.id if user else body.user_ref
+
     run = SimulatorRun(
         id=uuid.uuid4().hex,
         simulator_id=sim.id,
-        user_ref=body.user_ref,
+        user_ref=user_ref,
         chosen_steps=[s.model_dump() for s in body.chosen_steps],
         overlap_required=overlap_required,
         total_steps=total_steps,

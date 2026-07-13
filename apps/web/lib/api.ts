@@ -53,11 +53,16 @@ export const api = {
   simulator: (id: string) => get<SimulatorDetail>(`/simulators/${id}`),
   createRun: async (
     simulatorId: string,
-    chosen: ChosenStep[]
+    chosen: ChosenStep[],
+    accessToken?: string | null
   ): Promise<SimulatorRun> => {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    // When signed in, forward the Supabase JWT so the API attributes the run to
+    // the user; the API ignores any client-supplied user_ref in that case.
+    if (accessToken) headers.authorization = `Bearer ${accessToken}`;
     const res = await fetch(`${BASE}/simulators/${simulatorId}/runs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers,
       body: JSON.stringify({ chosen_steps: chosen }),
     });
     if (!res.ok) throw new Error(`API createRun → ${res.status}`);

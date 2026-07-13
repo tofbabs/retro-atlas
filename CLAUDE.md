@@ -86,9 +86,9 @@ Parallel merge gates on PR-into-`main` and push-to-`main`. Protect `main`; requi
 
 - **Version + CHANGELOG are owned by release-please.** Never hand-edit `version` field, the manifest, or `CHANGELOG.md`.
 
-## Deployment (Railway)
+## Deployment (Railway + Supabase)
 
-- Auto-deploy on merge to `main` via Railway's GitHub integration. One Railway project, one service per app (`api`, `etl`, `web`), one Postgres plugin (with `vector` + `pg_trgm` extensions).
+- Auto-deploy on merge to `main` via Railway's GitHub integration. One Railway project, one service per app (`api`, `etl`, `web`). Postgres + Auth are provided by **Supabase** (managed) — point `DATABASE_URL` at the Supabase pooler and enable `vector` + `pg_trgm`. A Railway Postgres plugin is the local/alt option.
 - Ops via `railway` CLI: `status`, `logs --deployment <service>`, `variables [--set K=v]`, `run <cmd>`, `up --detach`.
 - Env vars live in Railway project settings and mirror `.env.example`. Secrets never committed.
 - Same container image across environments — only env vars differ.
@@ -96,16 +96,17 @@ Parallel merge gates on PR-into-`main` and push-to-`main`. Protect `main`; requi
 ## Architecture
 
 - **Runtime:** Python 3.12 for API + ETL; Node 24 for web build; Postgres 16 + pgvector for storage.
-- **Key deps:** FastAPI, SQLAlchemy 2, Alembic, pgvector, psycopg[binary], Prefect 3, Next.js 15, React 19, Tailwind 3.
-- **Storage:** Postgres with `vector` (embeddings) + `pg_trgm` (fuzzy title search). Access through `apps/api/app/db.py` for the API and `services/etl/retro_atlas_etl/upsert.py` for ETL — never raw queries in business logic.
+- **Key deps:** FastAPI, SQLAlchemy 2, Alembic, pgvector, psycopg[binary], PyJWT, Prefect 3, Next.js 15, React 19, Tailwind 3, `@supabase/ssr`.
+- **Storage:** Postgres with `vector` (embeddings) + `pg_trgm` (fuzzy title search) — Supabase Postgres in hosted envs, local docker-compose for offline dev. Access through `apps/api/app/db.py` for the API and `services/etl/retro_atlas_etl/upsert.py` for ETL — never raw queries in business logic.
+- **Auth:** Supabase (GoTrue), email + Google. Web owns the session (`@supabase/ssr` clients in `apps/web/lib/supabase/*` + `middleware.ts`). API verifies the HS256 JWT in `apps/api/app/auth.py` (`get_optional_user`) and attributes runs to `user_ref`. Auth is optional — absent `SUPABASE_JWT_SECRET` / `NEXT_PUBLIC_SUPABASE_*`, everything runs anonymous.
 - **Components (execution order):**
   1. `services/etl/retro_atlas_etl/sources/*` — one adapter per external source (danluu, icco). Emit `RawIncident`.
   2. `services/etl/retro_atlas_etl/normalize.py` — dedupe + fill defaults → `NormalizedIncident`.
   3. `services/etl/retro_atlas_etl/upsert.py` — idempotent upsert into `incidents` (conflict on `source_url`).
   4. `services/etl/retro_atlas_etl/embeddings.py` — optional pgvector embedding for semantic search (feature-flagged).
-  5. `apps/api/app/main.py` → routes: `/incidents`, `/simulators`, `/simulators/{id}/runs`, `/health`, `/ready`.
-  6. `apps/web/app/*` — list page, incident detail, simulator flow. Uses `NEXT_PUBLIC_API_BASE_URL` to reach the API.
-- **Config:** `.env.example` at root; `apps/api/app/config.py` + `services/etl/retro_atlas_etl/config.py` load env via `pydantic-settings`. No hardcoded thresholds — everything reads from settings.
+  5. `apps/api/app/main.py` → routes: `/incidents`, `/simulators`, `/simulators/{id}/runs`, `/me`, `/health`, `/ready`.
+  6. `apps/web/app/*` — list page, incident detail, simulator flow, `/login` + `/auth/callback`. Browser uses `NEXT_PUBLIC_API_BASE_URL`; server components use `API_BASE_URL` (container-internal).
+- **Config:** `.env.example` at root; `apps/api/app/config.py` + `services/etl/retro_atlas_etl/config.py` load env via `pydantic-settings`. No hardcoded thresholds — everything reads from settings. Supabase creds are optional; `NEXT_PUBLIC_*` are inlined at web build time.
 
 ## Key Commands
 

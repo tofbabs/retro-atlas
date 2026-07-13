@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
+import { createClient } from "@/lib/supabase/client";
 import type { ChosenStep, SimulatorDetail } from "@/lib/types";
+
+async function currentAccessToken(): Promise<string | null> {
+  const supabase = createClient();
+  if (!supabase) return null;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return session?.access_token ?? null;
+}
 
 interface Props {
   simulatorId: string;
@@ -83,7 +93,8 @@ export function SimulatorFlow({ simulatorId }: Props) {
 
       setSubmitting(true);
       try {
-        const run = await api.createRun(sim.id, finalChosen);
+        const token = await currentAccessToken();
+        const run = await api.createRun(sim.id, finalChosen, token);
         setRunId(run.id);
       } catch {
         // best-effort persistence — display continues either way

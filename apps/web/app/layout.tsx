@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AuthNav } from "@/components/auth-nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,7 +41,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
             </Link>
             <div className="w-full" />
-            <div className="flex gap-2 items-center" />
+            <div className="flex gap-2 items-center justify-end">
+              <Suspense fallback={null}>
+                <AuthNav />
+              </Suspense>
+            </div>
           </header>
           {children}
         </div>
