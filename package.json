@@ -1,10 +1,18 @@
 {
   "name": "retro-atlas",
   "private": true,
-  "version": "0.1.0",
-  "description": "Static MVP for Retro Atlas incident learning and simulator flows.",
+  "version": "0.2.0",
+  "description": "Retro Atlas — postmortem knowledge base with incident replay simulator.",
+  "packageManager": "pnpm@9.12.0",
   "scripts": {
-    "dev": "npx serve mock-ui -l 5173",
-    "start": "npx serve mock-ui -l 4173"
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "mock": "npx serve mock-ui -l 5173"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
   }
 }

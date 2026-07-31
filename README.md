@@ -1,81 +1,94 @@
 # Retro Atlas
 
-`Retro Atlas` is an engineer-focused learning platform that turns real postmortems into structured incident knowledge and interactive resolution practice.
+Engineer-focused learning platform that turns real postmortems into structured incident knowledge and interactive replay. Learners browse curated incidents, drill into what happened, and replay the resolution to compare their decision chain against the canonical one.
 
-## MVP (First Push)
+## Repo layout
 
-This first version is a **static MVP** backed by curated JSON data.
-
-### Included
-
-- Filterable and paginated incident list
-- Single incident page with a consistent structure:
-  - what happened
-  - impact
-  - key learnings
-  - canonical resolution sequence
-- Incident-specific simulator with:
-  - decision paths
-  - detours
-  - run stats
-  - post-run comparison of:
-    - your decision chain
-    - optimal decision chain
-    - overlap across required steps
-
-### Current Data Layer
-
-- Static datasets:
-  - `mock-ui/data/incidents.json`
-  - `mock-ui/data/simulators.json`
-
-## Project Structure
-
-```text
-mock-ui/
-  index.html
-  incident/index.html
-  simulator/index.html
-  styles.css
-  script.js
-  incident.js
-  simulator.js
-  data-loader.js
-  data/
-    incidents.json
-    simulators.json
+```
+apps/
+  api/                     FastAPI + SQLAlchemy + Alembic + pgvector
+  web/                     Next.js 15 App Router (TS) + Tailwind
+services/
+  etl/                     Prefect 3 flows: sources → normalize → upsert → embed
+infra/db/                  pgvector + pg_trgm bootstrap
+mock-ui/                   Original static MVP (kept as reference, still on GH Pages)
+scripts/                   Legacy Node ingest (superseded by services/etl)
 ```
 
-## Run Locally
+## Architecture
+
+- **API** — Python 3.12 + FastAPI. Reads/writes Postgres. Exposes `/incidents`, `/simulators`, `/simulators/{id}/runs`, `/health`, `/ready`. OpenAPI at `/openapi.json`.
+- **ETL** — Python 3.12 + Prefect 3. Adapters fetch from external postmortem sources (`danluu/post-mortems`, `icco/postmortems` today; more via the source registry). Normalizes → dedupes → upserts to Postgres. Optional pgvector embedding for semantic search (feature-flagged).
+- **Web** — Next.js 15 + Tailwind. Server components render incident detail; client components drive the list filter panel and simulator replay.
+- **Auth** — Supabase (GoTrue): email/password + Google OAuth. The web app holds the session (via `@supabase/ssr` + middleware); the API verifies the Supabase JWT and attributes simulator runs to the user. Fully optional — with no Supabase credentials the app runs anonymous.
+- **DB** — Postgres 16 + `vector` + `pg_trgm`. Hosted on Supabase Postgres (managed) or the local docker-compose instance for offline dev.
+- **Deploy** — Railway (API + ETL); Supabase (Postgres + Auth); Vercel-compatible for the web. Legacy mock-ui still deploys to GitHub Pages.
+
+## Run locally
+
+Requires: Docker, Node 22+ (CI runs Node 24), pnpm 9, Python 3.12, `uv`.
 
 ```bash
-npm run dev
+pnpm install
+uv sync --all-packages
+
+docker compose up -d --build       # db + api + etl + prefect + web
+make seed                          # load mock-ui/data/*.json into Postgres via API
 ```
 
-Then open:
+- Web: <http://localhost:3000>
+- API: <http://localhost:8000> · OpenAPI at `/openapi.json`
+- Prefect UI: <http://localhost:4200>
 
-- `http://localhost:5173/`
+Trigger the ETL manually (once the DB is up and Prefect server is running):
 
-## Deploy to GitHub Pages
+```bash
+docker compose run --rm etl python -m retro_atlas_etl.flows
+```
 
-This repository includes a GitHub Actions workflow that deploys `mock-ui/` to Pages on push to `main`.
+## Supabase (Postgres + Auth)
 
-### One-time GitHub settings
+Retro Atlas uses Supabase for hosted Postgres and authentication. It's wired but
+credentials-optional — supply them to switch it on.
 
-1. Go to `Settings -> Pages`
-2. Set `Source` to `GitHub Actions`
+1. **Create a project** at [supabase.com](https://supabase.com). Note the Project
+   URL, `anon` public key, and the JWT secret (Project Settings → API).
+2. **Database** — copy the pooler connection string (Project Settings → Database →
+   Connection string → *Transaction*, port 6543), prefix it with
+   `postgresql+psycopg://`, and set it as `DATABASE_URL` for the API + ETL. Enable
+   the extensions once from the SQL editor:
+   ```sql
+   create extension if not exists vector;
+   create extension if not exists pg_trgm;
+   ```
+   Then run migrations: `cd apps/api && uv run alembic upgrade head`.
+3. **Auth providers** — in Authentication → Providers, enable **Email** and
+   **Google** (add your Google OAuth client ID/secret). Add
+   `https://<your-web-domain>/auth/callback` and `http://localhost:3000/auth/callback`
+   to the redirect allow-list.
+4. **Env** — fill these (see `.env.example`):
+   - API: `SUPABASE_JWT_SECRET`
+   - Web: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-After that, pushes to `main` will deploy automatically.
+Without these, sign-in shows a "not configured" notice and the API treats every
+request as anonymous. `NEXT_PUBLIC_*` values are inlined at web build time, so a
+hosted web deploy must have them present at build.
+
+## Contributing
+
+Every change starts as an issue and ends as a PR that references it. See `CLAUDE.md` for the full delivery loop and hooks.
+
+- Branch prefixes: `feat/`, `fix/`, `hotfix/`, `chore/`.
+- Conventional commits (release-please drives versioning).
+- CI gates: lint, tests, security. Green required before merge.
 
 ## Backlog
 
-- Create a functional data pipeline with adapters to multiple sources
-- Optimize simulator data so optimal steps map directly to actual documented resolution steps
-- Create layered detour steps grounded in each incident’s real timeline and failure modes
-- Add user auth and progress tracking for learning paths
-- Add layered system design and architecture concepts per incident
-- Add incident quality scoring and source confidence metadata
-- Add authoring/review tooling for incident and simulator curation
-- Add search indexing and semantic retrieval across incidents and learnings
-- Add team/organization dashboards for learning analytics
-- Add export APIs for integration into internal L&D platforms
+The delivery plan is tracked as GitHub epics + sub-issues (see the "Epic" issue type). The initial epics cover:
+
+- Postmortem sourcing pipeline (adapters, quality scoring, source-confidence metadata)
+- Rich incident model (impact details, learnings, system-design annotations)
+- Simulator authoring & curation
+- Search & retrieval (full-text + semantic via pgvector)
+- User auth & progress tracking
+- Team/org dashboards + export APIs

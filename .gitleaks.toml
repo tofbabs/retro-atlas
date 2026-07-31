@@ -1,0 +1,13 @@
+title = "Retro Atlas gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore seed fixtures, env examples, and auth test fixtures"
+paths = [
+  '''mock-ui/data/.*\.json''',
+  '''\.env\.example''',
+  # Dummy JWT secrets used only to sign/verify tokens in the auth unit tests.
+  '''apps/api/tests/test_auth\.py''',
+]
